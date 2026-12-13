@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AccentApp samples: real-time accent conversion on CPU</title>
+<style>
+  :root { --ink:#1f2937; --sub:#5b6472; --line:#e5e7eb; --accent:#2f6f9f; --bg:#fbfbfa; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:16px/1.6 "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; }
+  main { max-width:1180px; margin:0 auto; padding:48px 24px 64px; }
+  h1 { font-size:30px; line-height:1.25; margin:0 0 6px; letter-spacing:-0.01em; }
+  h2 { font-size:22px; margin:44px 0 6px; }
+  .by { color:var(--sub); margin:0 0 28px; }
+  p { margin:0 0 14px; max-width:800px; }
+  .cards { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:26px 0 30px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 18px; }
+  .card h3 { margin:0 0 6px; font-size:16px; color:var(--accent); }
+  .card p { margin:0; font-size:14.5px; color:var(--sub); }
+  .callout { background:#eef5fb; border:1px solid #cfe0ef; border-radius:12px; padding:14px 18px; margin:0 0 8px; max-width:none; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); margin-top:14px; }
+  th { text-align:left; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--sub);
+        background:#f3f4f6; padding:12px 14px; border-bottom:1px solid var(--line); }
+  td { padding:10px 14px; border-bottom:1px solid var(--line); vertical-align:top; width:30%; }
+  td.clip { width:12%; white-space:nowrap; }
+  tr.grp td { background:#f8fafc; font-weight:600; color:var(--accent); padding:9px 14px; }
+  td.clip { font-family:Consolas, Menlo, monospace; font-size:13.5px; color:var(--sub); padding-top:16px; }
+  audio { width:100%; height:36px; }
+  video { width:100%; border-radius:8px; background:#000; }
+  .lat { display:block; font-size:12.5px; color:var(--sub); margin-top:4px; }
+  .note { font-size:14px; color:var(--sub); margin-top:26px; }
+  .note a { color:var(--accent); }
+  @media (max-width:760px) {
+    .cards { grid-template-columns:1fr; }
+    table, tbody, tr, td { display:block; width:100% !important; }
+    thead { display:none; }
+    td { border:none; padding:6px 14px; }
+    td[data-l]::before { content:attr(data-l); display:block; font-size:12px; color:var(--sub); }
+    tr { border-bottom:1px solid var(--line); padding:8px 0; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>AccentApp: real-time accent conversion on CPU</h1>
+  <p class="by">K Abhishek · Speech Information Processing Lab, IIT Hyderabad</p>
+  <p>AccentApp turns accented English speech into US-accented English in one fixed voice (the LJSpeech speaker),
+  while you speak. It runs on a normal laptop CPU in 100 ms chunks: a causal phone encoder decides <i>what</i> is
+  said, and a causal decoder says it in the target voice, with pitch movements taken from the speaker.</p>
+  <div class="cards">
+    <div class="card"><h3>AccentApp v1</h3>
+      <p>12-block causal Conformer encoder (42 US phone classes, 200 ms lookahead) + LJ decoder.</p></div>
+    <div class="card"><h3>AccentApp v2</h3>
+      <p>Smaller TCN-Conformer encoder (60 eSpeak US phone classes, 160 ms lookahead) + LJ decoder trained
+      with noise, reverb and speed changes. About 7 % of one CPU core.</p></div>
+  </div>
+  <p class="callout"><b>Real latency is kept.</b> Every output was made by the app's own streaming engine (ONNX, CPU,
+  100 ms chunks) and starts exactly as late as it would in a live call: the model's delay + 100 ms to fill a chunk
+  + the compute time. On average v1 is <b>403 ms</b> and v2 <b>366 ms</b> behind the input
+  (each clip shows its own). All clips are set to the same peak level.</p>
+
+  <h2>Audio samples</h2>
+  <p>Input: L2-ARCTIC test sentences read by non-native speakers. These clips are only 2–4 s long, shorter than the
+  few seconds the app needs to settle on a speaker's pitch and loudness. So each clip was played to the app three
+  times with 1 s gaps (as if the speaker had already been talking) and the third output is shown, with its real
+  latency. The videos below are single pass.</p>
+  <table><thead><tr><th>Clip</th><th>Input</th><th>AccentApp v1</th><th>AccentApp v2</th></tr></thead><tbody><tr class="grp"><td colspan="4">Arabic accent</td></tr><tr><td class='clip'>arctic_b0044</td><td data-l='Input'><audio controls preload="none" src="audio/arabic_arctic_b0044_in.wav"></audio></td><td data-l='AccentApp v1'><audio controls preload="none" src="audio/arabic_arctic_b0044_v1.wav"></audio><span class="lat">latency 408 ms</span></td><td data-l='AccentApp v2'><audio controls preload="none" src="audio/arabic_arctic_b0044_v2.wav"></audio><span class="lat">latency 367 ms</span></td></tr><tr><td class='clip'>arctic_b0534</td><td data-l='Input'><audio controls preload="none" src="audio/arabic_arctic_b0534_in.wav"></audio></td><td data-l='AccentApp v1'><audio controls preload="none" src="audio/arabic_arctic_b0534_v1.wav"></audio><span class="lat">latency 398 ms</span></td><td data-l='AccentApp v2'><audio controls preload="none" src="audio/arabic_arctic_b0534_v2.wav"></audio><span class="lat">latency 367 ms</span></td></tr><tr class="grp"><td colspan="4">Chinese accent</td></tr><tr><td class='clip'>a0021</td><td data-l='Input'><audio controls preload="none" src="audio/chinese_a0021_in.wav"></audio></td><td data-l='AccentApp v1'><audio controls preload="none" src="audio/chinese_a0021_v1.wav"></audio><span class="lat">latency 398 ms</span></td><td data-l='AccentApp v2'><audio controls preload="none" src="audio/chinese_a0021_v2.wav"></audio><span class="lat">latency 367 ms</span></td></tr><tr><td class='clip'>a0027</td><td data-l='Input'><audio controls preload="none" src="audio/chinese_a0027_in.wav"></audio></td><td data-l='AccentApp v1'><audio controls preload="none" src="audio/chinese_a0027_v1.wav"></audio><span class="lat">latency 408 ms</span></td><td data-l='AccentApp v2'><audio controls preload="none" src="audio/chinese_a0027_v2.wav"></audio><span class="lat">latency 367 ms</span></td></tr><tr class="grp"><td colspan="4">Vietnamese accent</td></tr><tr><td class='clip'>arctic_a0023</td><td data-l='Input'><audio controls preload="none" src="audio/vietnamese_arctic_a0023_in.wav"></audio></td><td data-l='AccentApp v1'><audio controls preload="none" src="audio/vietnamese_arctic_a0023_v1.wav"></audio><span class="lat">latency 398 ms</span></td><td data-l='AccentApp v2'><audio controls preload="none" src="audio/vietnamese_arctic_a0023_v2.wav"></audio><span class="lat">latency 367 ms</span></td></tr><tr class="grp"><td colspan="4">Indian accent</td></tr><tr><td class='clip'>arctic_a0007</td><td data-l='Input'><audio controls preload="none" src="audio/indian_arctic_a0007_in.wav"></audio></td><td data-l='AccentApp v1'><audio controls preload="none" src="audio/indian_arctic_a0007_v1.wav"></audio><span class="lat">latency 398 ms</span></td><td data-l='AccentApp v2'><audio controls preload="none" src="audio/indian_arctic_a0007_v2.wav"></audio><span class="lat">latency 367 ms</span></td></tr><tr><td class='clip'>arctic_a0012</td><td data-l='Input'><audio controls preload="none" src="audio/indian_arctic_a0012_in.wav"></audio></td><td data-l='AccentApp v1'><audio controls preload="none" src="audio/indian_arctic_a0012_v1.wav"></audio><span class="lat">latency 398 ms</span></td><td data-l='AccentApp v2'><audio controls preload="none" src="audio/indian_arctic_a0012_v2.wav"></audio><span class="lat">latency 357 ms</span></td></tr><tr class="grp"><td colspan="4">Korean accent</td></tr><tr><td class='clip'>arctic_a0087</td><td data-l='Input'><audio controls preload="none" src="audio/korean_arctic_a0087_in.wav"></audio></td><td data-l='AccentApp v1'><audio controls preload="none" src="audio/korean_arctic_a0087_v1.wav"></audio><span class="lat">latency 408 ms</span></td><td data-l='AccentApp v2'><audio controls preload="none" src="audio/korean_arctic_a0087_v2.wav"></audio><span class="lat">latency 367 ms</span></td></tr><tr><td class='clip'>arctic_b0044</td><td data-l='Input'><audio controls preload="none" src="audio/korean_arctic_b0044_in.wav"></audio></td><td data-l='AccentApp v1'><audio controls preload="none" src="audio/korean_arctic_b0044_v1.wav"></audio><span class="lat">latency 408 ms</span></td><td data-l='AccentApp v2'><audio controls preload="none" src="audio/korean_arctic_b0044_v2.wav"></audio><span class="lat">latency 367 ms</span></td></tr></tbody></table>
+
+  <h2>Video samples</h2>
+  <p>Input: videos from YouTube (noisier, real-world recording conditions). The picture is unchanged; only the sound
+  is converted, with its real latency.</p>
+  <table><thead><tr><th>Clip</th><th>Input</th><th>AccentApp v1</th><th>AccentApp v2</th></tr></thead><tbody><tr class="grp"><td colspan="4">Indian accent</td></tr><tr><td class='clip'>example_3</td><td data-l='Input'><video controls preload="metadata" src="video/indian_example_3_in.mp4"></video></td><td data-l='AccentApp v1'><video controls preload="metadata" src="video/indian_example_3_v1.mp4"></video><span class="lat">latency 398 ms</span></td><td data-l='AccentApp v2'><video controls preload="metadata" src="video/indian_example_3_v2.mp4"></video><span class="lat">latency 357 ms</span></td></tr><tr><td class='clip'>indian_news_1</td><td data-l='Input'><video controls preload="metadata" src="video/indian_indian_news_1_in.mp4"></video></td><td data-l='AccentApp v1'><video controls preload="metadata" src="video/indian_indian_news_1_v1.mp4"></video><span class="lat">latency 408 ms</span></td><td data-l='AccentApp v2'><video controls preload="metadata" src="video/indian_indian_news_1_v2.mp4"></video><span class="lat">latency 367 ms</span></td></tr><tr><td class='clip'>indian_news_3</td><td data-l='Input'><video controls preload="metadata" src="video/indian_indian_news_3_in.mp4"></video></td><td data-l='AccentApp v1'><video controls preload="metadata" src="video/indian_indian_news_3_v1.mp4"></video><span class="lat">latency 408 ms</span></td><td data-l='AccentApp v2'><video controls preload="metadata" src="video/indian_indian_news_3_v2.mp4"></video><span class="lat">latency 367 ms</span></td></tr><tr class="grp"><td colspan="4">Chinese accent</td></tr><tr><td class='clip'>example_1</td><td data-l='Input'><video controls preload="metadata" src="video/chinese_example_1_in.mp4"></video></td><td data-l='AccentApp v1'><video controls preload="metadata" src="video/chinese_example_1_v1.mp4"></video><span class="lat">latency 408 ms</span></td><td data-l='AccentApp v2'><video controls preload="metadata" src="video/chinese_example_1_v2.mp4"></video><span class="lat">latency 367 ms</span></td></tr><tr><td class='clip'>example_4</td><td data-l='Input'><video controls preload="metadata" src="video/chinese_example_4_in.mp4"></video></td><td data-l='AccentApp v1'><video controls preload="metadata" src="video/chinese_example_4_v1.mp4"></video><span class="lat">latency 408 ms</span></td><td data-l='AccentApp v2'><video controls preload="metadata" src="video/chinese_example_4_v2.mp4"></video><span class="lat">latency 367 ms</span></td></tr><tr><td class='clip'>Ceo_Zoom_full</td><td data-l='Input'><video controls preload="metadata" src="video/chinese_Ceo_Zoom_full_in.mp4"></video></td><td data-l='AccentApp v1'><video controls preload="metadata" src="video/chinese_Ceo_Zoom_full_v1.mp4"></video><span class="lat">latency 408 ms</span></td><td data-l='AccentApp v2'><video controls preload="metadata" src="video/chinese_Ceo_Zoom_full_v2.mp4"></video><span class="lat">latency 367 ms</span></td></tr><tr class="grp"><td colspan="4">Vietnamese accent</td></tr><tr><td class='clip'>example_4</td><td data-l='Input'><video controls preload="metadata" src="video/vietnamese_example_4_in.mp4"></video></td><td data-l='AccentApp v1'><video controls preload="metadata" src="video/vietnamese_example_4_v1.mp4"></video><span class="lat">latency 398 ms</span></td><td data-l='AccentApp v2'><video controls preload="metadata" src="video/vietnamese_example_4_v2.mp4"></video><span class="lat">latency 367 ms</span></td></tr><tr><td class='clip'>example_6</td><td data-l='Input'><video controls preload="metadata" src="video/vietnamese_example_6_in.mp4"></video></td><td data-l='AccentApp v1'><video controls preload="metadata" src="video/vietnamese_example_6_v1.mp4"></video><span class="lat">latency 398 ms</span></td><td data-l='AccentApp v2'><video controls preload="metadata" src="video/vietnamese_example_6_v2.mp4"></video><span class="lat">latency 367 ms</span></td></tr></tbody></table>
+
+  <p class="note">Inputs (audio and video) are the ones on the sample page of
+  <a href="https://accentconversion.github.io/streaming_demo">“Streaming non-autoregressive model for accent conversion
+  and pronunciation improvement”</a> (Nguyen et al., Interspeech 2025). Audio inputs are from the
+  <a href="https://psi.engr.tamu.edu/l2-arctic-corpus/">L2-ARCTIC corpus</a> (Zhao et al., Interspeech 2018,
+  CC BY-NC 4.0). All audio is processed at 16 kHz.</p>
+</main>
+</body>
+</html>
