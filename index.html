@@ -59,10 +59,9 @@
   said, and a causal decoder says it in the target voice, with pitch movements taken from the speaker.</p>
   <div class="cards">
     <div class="card"><h3>AccentApp v1</h3>
-      <p>12-block causal Conformer encoder (42 US phone classes, 200 ms lookahead) + LJ decoder.</p></div>
+      <p>First version: encoder trained on ARPAbet US phones + LJ decoder. Real-time on a laptop CPU.</p></div>
     <div class="card"><h3>AccentApp v2</h3>
-      <p>Smaller TCN-Conformer encoder (60 eSpeak US phone classes, 160 ms lookahead) + LJ decoder trained
-      with noise, reverb and speed changes. About 7 % of one CPU core.</p></div>
+      <p>Improved version: smaller encoder trained on eSpeak US phones + LJ decoder made more robust to noise, reverb and speaking speed. About 7% of one CPU core.</p></div>
   </div>
   <h2>Runs on CPU only</h2>
   <p>All conversion runs on the CPU with ONNX Runtime: no GPU and no PyTorch at run time. Compute per second of audio
